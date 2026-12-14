@@ -15,7 +15,7 @@
     },
     {
       "id": "e1000000-0000-4000-8000-000000000002",
-      "name": "Email me the error",
+      "name": "Email the owner",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
@@ -44,7 +44,7 @@
       "main": [
         [
           {
-            "node": "Email me the error",
+            "node": "Email the owner",
             "type": "main",
             "index": 0
           }

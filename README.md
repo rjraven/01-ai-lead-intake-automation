@@ -149,7 +149,6 @@ You need **Node.js 24+**, **Python 3.11+**, **Git**, an **OpenRouter API key**, 
 | `4-send-test-leads.bat` | Sends the 6 live test leads |
 | `5-export-workflows.bat` | Saves workflow edits back to the repo, with personal values turned back into placeholders |
 | `run-tests.bat` | All automated tests |
-| `save-progress.bat` | `git add` + `git commit` with a message |
 
 ---
 

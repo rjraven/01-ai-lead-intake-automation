@@ -50,4 +50,4 @@ for (const [id, fileName] of Object.entries(WORKFLOWS)) {
   fs.writeFileSync(path.join(ROOT, 'n8n', 'workflows', fileName), text);
   console.log(`  saved n8n/workflows/${fileName}`);
 }
-console.log('\nDone. Now run save-progress.bat to commit the change.');
+console.log('\nDone. Review the changes with git diff, then commit them.');
