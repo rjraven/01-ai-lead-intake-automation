@@ -1,0 +1,59 @@
+name: Tests
+
+# Runs on GitHub's free servers on every push and pull request.
+# No API keys or accounts are needed: the AI is simulated in demo mode.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    name: Unit tests (Node + Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: AI-answer checker tests (reads the Code node from the workflow file)
+        run: node tests/test-validate-ai.js
+      - name: Demo page runs the same code as the workflows
+        run: node tests/test-demo-page-sync.js
+      - name: Python cleanup tests
+        run: python -m unittest discover python -v
+      - name: Python cleanup on the 30-row messy CSV (mock AI)
+        run: |
+          python python/csv_cleanup.py --mock --output /tmp/cleaned.csv --report /tmp/report.md
+          cat /tmp/report.md >> "$GITHUB_STEP_SUMMARY"
+
+  demo-end-to-end:
+    name: Demo mode end-to-end (real n8n, simulated AI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      N8N_USER_FOLDER: /tmp/n8n-ci
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Cache npm downloads (n8n)
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-n8n-2.50.9
+      - name: Run demo (start n8n, send 7 leads, check results)
+        run: node scripts/demo.js --ci
+      - name: Upload demo results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-results
+          path: demo-results.md
+          if-no-files-found: ignore

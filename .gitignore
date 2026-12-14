@@ -1,0 +1,27 @@
+# Secrets - never commit
+.env
+*.env.local
+credentials*.json
+token*.json
+
+# Node / n8n
+node_modules/
+.n8n/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# Logs and temp files (build/ holds copies with your real email/sheet ID)
+*.log
+build/
+demo-results.md

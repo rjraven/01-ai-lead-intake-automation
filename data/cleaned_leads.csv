@@ -1,0 +1,28 @@
+date,name,email,email_status,phone,company,message,category,category_source,notes
+2026-12-01,Maria Santos,maria.santos@example.com,valid,+639171234567,Santos Bakery,Hi! How much for a website with online ordering?,Sales,original,
+2026-12-01,Juan Dela Cruz,juan.delacruz@example,invalid,+639175551234,,My booking confirmation never arrived. Can you check?,Support,original,
+2026-12-01,Ana Reyes,ana@@example.com,invalid,+639281112222,Reyes Hardware,Can I get a quote for 3 laptops for my store?,Sales,ai,
+2026-12-02,Mark Lim,mark.lim@example.com,valid,+639171239999,Lim Trading,Interested in your monthly IT support package. Please call me.,Sales,original,merged duplicate from line 6
+2026-12-02,Grace Tan,grace.tan@example.com,valid,,,The login page shows an error after I reset my password.,Support,ai,
+2026-12-02,Pedro Garcia,pedro.garcia example.com,invalid,+639321112233,Garcia Farms,Do you install CCTV in Talisay? How much?,Sales,original,
+2026-12-03,Rosa Villanueva,rosa.v@example.com,valid,+639223334444,,URGENT our shop POS stopped working and we cannot accept payments,Support,original,
+2026-12-03,Win A Free Iphone,winner@spam-example.biz,valid,,,Congratulations!!! Click here to claim your prize now,Spam,ai,
+2026-12-03,Carlo Mendoza,carlo.mendoza@example.com,valid,+639185556666,Mendoza Events,Can you set up wifi for a 2-day event in Mandaue?,Sales,ai,
+2026-12-04,Liza Aquino,liza.aquino@example.com,valid,+639276667777,,Thank you for the fast service last week!,Other,original,merged duplicate from line 13
+2026-12-04,Ben Navarro,ben.navarro@example.com,valid,+639391112222,Navarro Law Office,Our printer is offline again. Second time this month.,Support,ai,
+2026-12-04,,noname@example.com,valid,,,Please send me your price list,Sales,ai,missing name
+2026-12-05,Joy Ramos,"joy@example,com",invalid,+639451230000,Ramos Salon,I want to book a website consultation next week.,Sales,original,
+2026-12-05,Tess Fernandez,tess.fernandez@example.com,valid,+639172223333,Fernandez Clinic,Our patient records app is very slow since yesterday.,Support,original,
+2026-12-05,Seo Experts,seo-deals@spam-example.biz,valid,,,We can get your site to #1 on Google guaranteed. Reply now!,Spam,ai,
+2026-12-06,Arnel Bautista,arnel.bautista@example.com,valid,+639998887777,Bautista Builders,How much to build an inventory system for our warehouse?,Sales,ai,
+2026-12-06,Kim Castillo,kim.castillo@example.com,valid,+639061234567,,Where is your office located?,Other,ai,
+2026-12-06,Noel Diaz,,missing,+639175550000,Diaz Motors,Please call me about your services,Sales,original,
+2026-12-07,Ella Gomez,ella.gomez@example.com,valid,+639281234321,Gomez Catering,Our email stopped receiving messages since this morning,Support,original,merged duplicate from line 23
+2026-12-07,Ramon Torres,ramon.torres@example.com,valid,+639173332222,Torres Pharmacy,We need 5 new PCs and setup by January. Can you quote?,Sales,ai,
+2026-12-08,Mika Santos,mika.santos@exmaple.com,check typo,+639174445555,,Can I reschedule my appointment to Friday?,Support,original,
+2026-12-08,Francis Uy,francis.uy@example.com,valid,+639189990000,Uy Hardware,Is your shop open on Sundays?,Other,ai,
+2026-12-08,Lea Cruz,lea.cruz@example.com,valid,+639201112233,,Your website is down. I cannot open the booking page.,Support,ai,
+2026-12-09,Paolo De Leon,paolo.deleon@example.com,valid,+639157778888,De Leon Resort,We want a chatbot for our resort website. What is the price?,Sales,original,
+2026-12-09,Bea Lopez,bea.lopez@example.com,valid,+639160001111,,hello,Other,ai,
+2026-12-09,Crypto Gains,profit@spam-example.biz,valid,,,Double your money in 7 days with our crypto bot!!!,Spam,original,
+2026-12-10,Rico Herrera,rico.herrera@example.com,valid,+639173214567,Herrera Auto Shop,Our office network is very slow. Can you send a technician?,Support,ai,

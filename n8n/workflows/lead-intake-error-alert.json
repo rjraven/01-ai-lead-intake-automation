@@ -1,0 +1,60 @@
+{
+  "id": "leadIntakeErrorWf",
+  "name": "Lead Intake - Error Alert",
+  "nodes": [
+    {
+      "id": "e1000000-0000-4000-8000-000000000001",
+      "name": "When a workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000002",
+      "name": "Email me the error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "sendTo": "__ALERT_EMAIL__",
+        "subject": "=n8n workflow failed: {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=A workflow failed and may need your help.\n\nWorkflow: {{ $json.workflow.name }}\nFailed at node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution ID: {{ $json.execution.id }}\nOpen it: {{ $json.execution.url }}\n\nWhat to do: see docs/workflow-notes.md in the project folder.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "leadIntakeGmail01",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When a workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Email me the error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

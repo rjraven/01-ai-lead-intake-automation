@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Intake Automation - Live Demo</title>
+<style>
+  :root {
+    --navy: #0f1f3d; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f4f6f9;
+    --teal: #0f766e; --blue: #1f6feb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); font-size: 14px; }
+  header { background: var(--navy); color: #fff; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -0.2px; }
+  header p { margin: 3px 0 0; color: #b8c2d6; font-size: 13px; }
+  .engine { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); padding: 7px 12px; border-radius: 999px; font-size: 12.5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+  .dot.n8n { background: #22c55e; } .dot.sim { background: #f59e0b; }
+  .engine select { background: transparent; color: #fff; border: 0; font: inherit; cursor: pointer; }
+  .engine select option { color: #111; }
+
+  main { max-width: 1320px; margin: 22px auto 40px; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr 1fr; gap: 18px; align-items: start; }
+  .full { grid-column: 1 / -1; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 15px; color: var(--navy); }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+  .tag { font-size: 10.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--teal); margin-bottom: 6px; }
+
+  label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+  input, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cfd6de; border-radius: 8px; font: inherit; font-size: 13.5px; }
+  textarea { min-height: 84px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button.send { margin-top: 14px; width: 100%; padding: 11px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button.send:disabled { background: #8aa9d6; cursor: wait; }
+  .runall { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: var(--teal); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 14px; }
+  .runall:disabled { background: #7fb3ad; cursor: wait; }
+  .samples { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .samples button { text-align: left; border: 1px solid #d7dde5; background: #fff; border-radius: 10px; padding: 10px 11px; cursor: pointer; color: var(--ink); font: inherit; transition: border-color .15s, box-shadow .15s; }
+  .samples button:hover { border-color: var(--blue); box-shadow: 0 0 0 3px #dbe7fb; }
+  .samples button:disabled { opacity: .6; cursor: wait; }
+  .samples button .t { display: block; font-weight: 700; font-size: 13px; }
+  .samples button .h { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .samples button.fail { border-style: dashed; background: #fffbeb; }
+  .samples button.active { border-color: var(--blue); background: #eff5ff; }
+  details.own { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  details.own summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--blue); }
+  .steps { display: flex; gap: 6px; margin: 0 0 14px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+  .steps span { background: #f1f5f9; border-radius: 6px; padding: 3px 7px; }
+
+  .result-empty, .alert-empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 13px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .mail { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .mail .head { background: #fef2f2; border-bottom: 1px solid #fecaca; padding: 9px 12px; font-size: 13px; }
+  .mail .head b { color: #991b1b; }
+  .mail .body { padding: 10px 12px; font-size: 12.5px; white-space: pre-wrap; line-height: 1.5; }
+  .noalert { display: flex; align-items: center; gap: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .c-Sales { background: #dbeafe; color: #1e40af; } .c-Support { background: #ffedd5; color: #9a3412; }
+  .c-Spam { background: #f3f4f6; color: #4b5563; } .c-Other { background: #ede9fe; color: #5b21b6; }
+  .c-Needs { background: #fee2e2; color: #991b1b; }
+  .u3 { background: #fee2e2; color: #991b1b; } .u2 { background: #fef3c7; color: #92400e; } .u1 { background: #f3f4f6; color: #4b5563; }
+
+  .sheet-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th { background: #f8fafc; text-align: left; font-weight: 600; color: #374151; padding: 7px 9px; border-bottom: 1px solid var(--line); border-right: 1px solid #eef0f3; white-space: nowrap; position: sticky; top: 0; }
+  th.rownum, td.rownum { background: #f8fafc; color: #9ca3af; text-align: center; width: 34px; }
+  td { padding: 7px 9px; border-bottom: 1px solid #eef0f3; border-right: 1px solid #eef0f3; vertical-align: top; }
+  td.msg { min-width: 200px; max-width: 280px; } td.sum { min-width: 170px; max-width: 230px; } td.name { white-space: nowrap; }
+  td.mono { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 11.5px; white-space: nowrap; }
+  tr.new td { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { background: #fef9c3; } to { background: transparent; } }
+  .sheet-empty td { text-align: center; color: var(--muted); padding: 22px; }
+  .sheet-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sheet-bar button { border: 1px solid #d7dde5; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .err { color: #991b1b; font-size: 12.5px; margin-top: 8px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI Lead Intake Automation · Live Demo</h1>
+    <p>Send a customer message and watch it get sorted, saved to the lead sheet, and (if urgent) alerted.</p>
+  </div>
+  <div class="engine" title="Where the logic runs">
+    <span class="dot" id="engineDot"></span>
+    <select id="engineSelect" aria-label="Engine">
+      <option value="auto">Engine: auto</option>
+      <option value="n8n">Engine: local n8n</option>
+      <option value="sim">Engine: browser simulation</option>
+    </select>
+    <span id="engineLabel">checking…</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: customer side -->
+  <section class="card">
+    <div class="tag">Customer</div>
+    <h2>Try it: one click</h2>
+    <p class="sub">Click a customer message. It's sent straight away and you'll see the result, the alert and the new sheet row.</p>
+    <div class="steps"><span>1. Customer sends</span><span>2. AI sorts</span><span>3. Answer checked</span><span>4. Saved + alert</span></div>
+    <button class="runall" id="runAll" type="button">▶ Run all 7 examples</button>
+    <div class="samples" id="samples"></div>
+    <details class="own">
+      <summary>✏️ Or write your own message</summary>
+      <form id="form">
+        <div class="row2">
+          <div><label for="name">Name</label><input id="name" maxlength="100"></div>
+          <div><label for="phone">Phone</label><input id="phone" maxlength="30" placeholder="09XX XXX XXXX"></div>
+        </div>
+        <div class="row2">
+          <div><label for="email">Email</label><input id="email" maxlength="150"></div>
+          <div><label for="company">Company</label><input id="company" maxlength="100"></div>
+        </div>
+        <label for="message">Message</label>
+        <textarea id="message" maxlength="2000" placeholder="e.g. Our wifi is down, please help today!"></textarea>
+        <button class="send" id="send" type="submit">Send message</button>
+      </form>
+    </details>
+    <div class="err" id="err"></div>
+  </section>
+
+  <!-- RIGHT: owner side -->
+      <div class="card">
+        <div class="tag">What the AI decided</div>
+        <h2>Latest result</h2>
+        <div id="result"><div class="result-empty">Send a message to see how it's sorted.</div></div>
+      </div>
+      <div class="card">
+        <div class="tag">Owner's inbox</div>
+        <h2>Gmail alert</h2>
+        <div id="alert"><div class="alert-empty">Only urgent (3), non-spam leads send an alert.</div></div>
+      </div>
+
+    <div class="card full">
+      <div class="sheet-bar">
+        <div><div class="tag">Google Sheet (demo)</div><h2 style="margin:0">Lead Tracker · Leads</h2></div>
+        <button id="clear" type="button">Clear sheet</button>
+      </div>
+      <div class="sheet-wrap">
+        <table>
+          <thead><tr>
+            <th class="rownum"></th><th>received_at</th><th>name</th><th>phone</th><th>message</th><th>summary</th>
+            <th>category</th><th>urgency</th><th>AI check</th><th>follow_up_due</th><th>status</th>
+          </tr></thead>
+          <tbody id="sheet"><tr class="sheet-empty"><td colspan="11">No leads yet.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">
+        <b>Demo mode:</b> the AI is replaced by simple keyword rules and nothing is really saved or emailed.
+        The <i>Prepare lead</i> and <i>Validate AI result</i> steps are the <b>same code</b> as the real n8n workflow,
+        which uses OpenRouter (gpt-4o-mini), Google Sheets and Gmail.
+      </p>
+    </div>
+</main>
+
+<script src="demo-logic.js"></script>
+<script>
+// ---------- samples ----------
+const SAMPLES = [
+  { icon: '🚨', label: 'Urgent problem', hint: '"Our POS stopped working!"', lead: { name: 'Rosa Villanueva', email: 'rosa.v@example.com', phone: '09223334444', company: 'Villanueva Store', message: 'URGENT our shop POS stopped working and we cannot accept payments right now.' } },
+  { icon: '💰', label: 'Price question', hint: '"How much for a website?"', lead: { name: 'Maria Santos', email: 'maria.santos@example.com', phone: '09171234567', company: 'Santos Bakery', message: 'Hi! How much for a simple website with online ordering? No rush, maybe next month.' } },
+  { icon: '🗑️', label: 'Spam', hint: '"You won a free iPhone!!!"', lead: { name: 'WIN A FREE IPHONE', email: 'winner@spam-example.biz', phone: '', company: '', message: 'Congratulations!!! You won a free iPhone. Click here to claim your prize now!!!' } },
+  { icon: '🔧', label: 'Small problem', hint: '"Printer is offline again"', lead: { name: 'Ben Navarro', email: 'ben.navarro@example.com', phone: '09391112222', company: 'Navarro Law Office', message: 'Our printer is offline again. Second time this month.' } },
+  { icon: '✉️', label: 'Empty message', hint: 'Customer sent nothing', lead: { name: 'Bea Lopez', email: 'bea.lopez@example.com', phone: '', company: '', message: '' } },
+  { icon: '⚡', label: 'AI is down', hint: 'Test: what if the AI is down?', fail: true, lead: { name: 'Grace Tan', email: 'grace.tan@example.com', phone: '', company: '', message: '[simulate-ai-error] The login page shows an error after I reset my password.' } },
+  { icon: '🧩', label: 'AI gives a broken answer', hint: 'Test: what if the AI answers nonsense?', fail: true, lead: { name: 'Kim Castillo', email: 'kim.castillo@example.com', phone: '', company: '', message: '[simulate-bad-json] Where is your office located?' } },
+];
+const $id = (id) => document.getElementById(id);
+const FIELDS = ['name', 'email', 'phone', 'company', 'message'];
+const sampleButtons = SAMPLES.map((smp) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  if (smp.fail) b.className = 'fail';
+  b.innerHTML = `<span class="t">${smp.icon} ${smp.label}</span><span class="h">${smp.hint}</span>`;
+  b.onclick = async () => { if (busy) return; setBusy(true); await submitLead(smp.lead, b); setBusy(false); };
+  $id('samples').appendChild(b);
+  return b;
+});
+
+// ---------- tiny stand-in for n8n's $now (Luxon), only what the nodes use ----------
+function makeNow(ms = Date.now(), zone = 'Asia/Manila') {
+  return {
+    setZone: (z) => makeNow(ms, z),
+    plus: ({ days = 0 }) => makeNow(ms + days * 86400000, zone),
+    toFormat: (fmt) => {
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+      return fmt.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute).replace('ss', p.second);
+    },
+  };
+}
+
+// ---------- browser simulation: run the n8n Code nodes in order ----------
+function runNode(code, items, ref) {
+  const fn = new Function('$input', '$', '$now', code);
+  return fn({ all: () => items }, (name) => ({ all: () => ref[name] }), makeNow());
+}
+function simulate(lead) {
+  const N = window.DEMO_NODES;
+  const refs = {};
+  refs['Prepare lead'] = runNode(N.prepareLead, [{ json: { body: lead } }], refs);
+  const ai = runNode(N.mockAi, refs['Prepare lead'], refs);
+  const validated = runNode(N.validateAi, ai, refs);
+  return runNode(N.showResult, validated, refs)[0].json;
+}
+
+// ---------- engine selection ----------
+const N8N_URL = 'http://localhost:5678/webhook/lead-intake-demo';
+let engine = 'sim';
+async function sendToN8n(lead) {
+  const res = await fetch(N8N_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) });
+  if (!res.ok) throw new Error('n8n answered HTTP ' + res.status);
+  return res.json();
+}
+function setEngine(e, note) {
+  engine = e;
+  $id('engineDot').className = 'dot ' + e;
+  $id('engineLabel').textContent = note || (e === 'n8n' ? 'connected to localhost:5678' : 'same code, running in your browser');
+}
+async function n8nIsUp() {
+  // No-cors GET to n8n's health check: succeeds if n8n is running, fails if not. Creates no data.
+  try {
+    await fetch('http://localhost:5678/healthz', { mode: 'no-cors', cache: 'no-store' });
+    return true;
+  } catch { return false; }
+}
+async function detect() {
+  const choice = $id('engineSelect').value;
+  const online = location.protocol === 'https:'; // e.g. GitHub Pages: can't reach your local n8n
+  if (choice === 'sim' || (choice === 'auto' && online)) {
+    return setEngine('sim', online ? 'online demo: same code, running in your browser' : undefined);
+  }
+  if (await n8nIsUp()) setEngine('n8n');
+  else setEngine('sim', choice === 'n8n' ? 'n8n not reachable - using browser' : 'n8n not running - using browser');
+}
+$id('engineSelect').onchange = detect;
+
+// ---------- rendering ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const catPill = (c) => `<span class="pill c-${esc(String(c).split(' ')[0])}">${esc(c)}</span>`;
+const urgPill = (u) => (u === '' || u == null ? '<span style="color:#9ca3af">-</span>' : `<span class="pill u${u}">${u}</span>`);
+let rowCount = 0;
+const SIM_TAG = /\[simulate-(ai-error|bad-json)\]\s*/i;
+function simInfo(message) {
+  const m = String(message || '').match(SIM_TAG);
+  if (!m) return null;
+  return m[1].toLowerCase() === 'ai-error'
+    ? { badge: '⚡ Test: AI service down', why: "The AI didn't answer (test), so the lead was saved for a person to review." }
+    : { badge: '🧩 Test: AI gave an unreadable answer', why: "The AI's answer couldn't be read (test), so the lead was saved for a person to review." };
+}
+const STATUS_LABEL = (s) => {
+  const k = String(s || '').split(':')[0];
+  return { ok: 'OK', ai_error: 'AI unavailable', invalid_json: 'Unreadable AI answer' }[k] || k;
+};
+const cleanMsg = (m) => String(m || '').replace(SIM_TAG, '');
+const simBadge = (info) => info ? `<div style="margin-top:4px"><span class="pill" style="background:#fef3c7;color:#92400e">${info.badge}</span></div>` : '';
+
+function render(out) {
+  const r = out.row_that_would_be_saved;
+  const sim = simInfo(r.message);
+  $id('result').innerHTML = (sim ? `<div class="noalert" style="background:#fffbeb;border-color:#fde68a;color:#92400e;margin-bottom:10px">${sim.why}</div>` : '') + `<div class="kv">
+    <div>Category</div><div>${catPill(r.category)}</div>
+    <div>Urgency</div><div>${urgPill(r.urgency)}</div>
+    <div>AI summary</div><div>${esc(r.summary) || '<span style="color:#9ca3af">-</span>'}</div>
+    <div>AI check</div><div>${esc(STATUS_LABEL(r.ai_status))}</div>
+    <div>Follow up by</div><div>${esc(r.follow_up_due) || '<span style="color:#9ca3af">none</span>'}</div>
+    <div>Status</div><div>${esc(r.status)}</div>
+    <div>Ran on</div><div>${engine === 'n8n' ? 'local n8n' : 'browser simulation'}</div></div>`;
+
+  const a = out.alert_that_would_be_sent;
+  $id('alert').innerHTML = a
+    ? `<div class="mail"><div class="head">To: owner · <b>${esc(a.subject)}</b></div><div class="body">An urgent lead just came in.
+
+Name: ${esc(r.name) || '(no name)'}
+Phone: ${esc(r.phone)}
+Company: ${esc(r.company)}
+Category: ${esc(r.category)}  |  Urgency: ${esc(r.urgency)}
+
+AI summary: ${esc(r.summary)}
+
+Follow up by: ${esc(r.follow_up_due)}</div></div>`
+    : `<div class="noalert">✓ No alert sent: ${r.category === 'Spam' ? 'spam never alerts' : r.category === 'Needs review' ? 'a person will review it in the sheet' : 'not urgent (urgency ' + esc(r.urgency) + ')'}.</div>`;
+
+  const body = $id('sheet');
+  if (rowCount === 0) body.innerHTML = '';
+  rowCount++;
+  const tr = document.createElement('tr');
+  tr.className = 'new';
+  tr.innerHTML = `<td class="rownum">${rowCount + 1}</td><td class="mono">${esc(r.received_at)}</td><td class="name">${esc(r.name)}</td>
+    <td class="mono">${esc(r.phone)}</td><td class="msg">${esc(cleanMsg(r.message))}${simBadge(sim)}</td><td class="sum">${esc(r.summary) || '<span style="color:#9ca3af">Needs a person to read it</span>'}</td>
+    <td>${catPill(r.category)}</td><td>${urgPill(r.urgency)}</td><td style="white-space:nowrap">${esc(STATUS_LABEL(r.ai_status))}</td>
+    <td class="mono">${esc(r.follow_up_due)}</td><td style="white-space:nowrap">${esc(r.status)}</td>`;
+  body.appendChild(tr);
+}
+
+$id('clear').onclick = () => { rowCount = 0; $id('sheet').innerHTML = '<tr class="sheet-empty"><td colspan="11">No leads yet.</td></tr>'; };
+
+let busy = false;
+function setBusy(on) {
+  busy = on;
+  sampleButtons.forEach((b) => (b.disabled = on));
+  $id('send').disabled = on;
+  $id('runAll').disabled = on;
+}
+async function submitLead(lead, button) {
+  $id('err').textContent = '';
+  sampleButtons.forEach((b) => b.classList.remove('active'));
+  if (button) button.classList.add('active');
+  let out;
+  try {
+    if (engine === 'n8n') {
+      try { out = await sendToN8n(lead); }
+      catch (err) { setEngine('sim', 'n8n stopped - switched to browser'); out = simulate(lead); }
+    } else {
+      out = simulate(lead);
+    }
+    render(out);
+  } catch (err) {
+    $id('err').textContent = 'Something went wrong: ' + err.message;
+  }
+}
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+$id('runAll').onclick = async () => {
+  if (busy) return;
+  setBusy(true);
+  for (let i = 0; i < SAMPLES.length; i++) {
+    $id('runAll').textContent = `Running example ${i + 1} of ${SAMPLES.length}…`;
+    await submitLead(SAMPLES[i].lead, sampleButtons[i]);
+    await pause(1100);
+  }
+  $id('runAll').textContent = '▶ Run all 7 examples again';
+  setBusy(false);
+};
+$id('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if (busy) return;
+  setBusy(true);
+  await submitLead(Object.fromEntries(FIELDS.map((f) => [f, $id(f).value])), null);
+  setBusy(false);
+};
+
+detect();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "D01",
+    "scenario": "Urgent support (POS down)",
+    "expect": { "category": "Support", "urgency": 3, "alert": true },
+    "lead": { "name": "Rosa Villanueva", "email": "rosa.v@example.com", "phone": "09223334444", "company": "Villanueva Store", "message": "URGENT our shop POS stopped working and we cannot accept payments right now." }
+  },
+  {
+    "id": "D02",
+    "scenario": "Sales question, no rush",
+    "expect": { "category": "Sales", "urgency": 1, "alert": false },
+    "lead": { "name": "Maria Santos", "email": "maria.santos@example.com", "phone": "09171234567", "company": "Santos Bakery", "message": "Hi! How much for a simple website with online ordering? No rush, maybe next month." }
+  },
+  {
+    "id": "D03",
+    "scenario": "Spam",
+    "expect": { "category": "Spam", "urgency": 1, "alert": false },
+    "lead": { "name": "WIN A FREE IPHONE", "email": "winner@spam-example.biz", "phone": "", "company": "", "message": "Congratulations!!! You won a free iPhone. Click here to claim your prize now!!!" }
+  },
+  {
+    "id": "D04",
+    "scenario": "Empty message",
+    "expect": { "category": "Other", "urgency": 1, "alert": false },
+    "lead": { "name": "Bea Lopez", "email": "bea.lopez@example.com", "phone": "", "company": "", "message": "" }
+  },
+  {
+    "id": "D05",
+    "scenario": "Support, not urgent",
+    "expect": { "category": "Support", "urgency": 2, "alert": false },
+    "lead": { "name": "Ben Navarro", "email": "ben.navarro@example.com", "phone": "09391112222", "company": "Navarro Law Office", "message": "Our printer is offline again. Second time this month." }
+  },
+  {
+    "id": "D06",
+    "scenario": "AI service down (simulated)",
+    "expect": { "category": "Needs review", "urgency": "", "alert": false, "ai_status_starts": "ai_error" },
+    "lead": { "name": "Grace Tan", "email": "grace.tan@example.com", "phone": "", "company": "", "message": "[simulate-ai-error] The login page shows an error after I reset my password." }
+  },
+  {
+    "id": "D07",
+    "scenario": "AI replies with broken JSON (simulated)",
+    "expect": { "category": "Needs review", "urgency": "", "alert": false, "ai_status_starts": "invalid_json" },
+    "lead": { "name": "Kim Castillo", "email": "kim.castillo@example.com", "phone": "", "company": "", "message": "[simulate-bad-json] Where is your office located?" }
+  }
+]
